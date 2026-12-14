@@ -12,29 +12,19 @@ player1_armour = None
 player1_potions = 0
 
 
-armour_types = {
-    "common": {"name": "Common Armour", "reduction": 0.05, "chance": 39.68},
-    "uncommon": {"name": "Uncommon Armour", "reduction": 0.07, "chance": 31.75},
-    "rare": {"name": "Rare Armour", "reduction": 0.10, "chance": 15.87},
-    "epic": {"name": "Epic Armour", "reduction": 0.15, "chance": 7.94},
-    "legendary": {"name": "Legendary Armour", "reduction": 0.20, "chance": 3.97},
-    "mythic": {"name": "Mythic Armour", "reduction": 0.30, "chance": 0.79}
-}
 
+def show_stats():
+    print("\n-- Current Stats --")
+    print("Health  =", player1_health)
+    print("Attack  =", player1_attack_damage)
+    print("Gold    =", player1_gold)
+    print("Potions =", player1_potions)
 
-class Functions:
-    def show_stats():
-        print("\n-- Current Stats --")
-        print("Health  =", player1_health)
-        print("Attack  =", player1_attack_damage)
-        print("Gold    =", player1_gold)
-        print("Potions =", player1_potions)
-
-        if player1_armour is None:
-            print("Armour  = None")
-        else:
-            arm = armour_types[player1_armour]
-            print(f"Armour  = {arm['name']} ({int(arm['reduction'] * 100)}% reduction)")
+    if player1_armour is None:
+        print("Armour  = None")
+    else:
+        arm = armour_types[player1_armour]
+        print(f"Armour  = {arm['name']} ({int(arm['reduction'] * 100)}% reduction)")
 
 def final_boss_fight():
     global player1_health, player1_gold, player1_potions
@@ -55,14 +45,14 @@ def final_boss_fight():
         print(f"\nYour Health: {player1_health}")
         print("1 - Attack")
         print("2 - Use potion")
-        print("3 - Run (not recommended)")
+        print("3 - Run (wouldn't do this)")
 
-        choice = input("What do you do? ")
+        choice = input("Whatchu gonna do? ")
 
         if choice == "1":
             damage = max(1, player1_attack_damage)
             boss_health -= damage
-            print(f"You hit the Abyssal Lord for {damage} damage!")
+            print(f"You hit the Abyssal Lord for {damage} adamage!")
 
         elif choice == "2":
             if player1_potions > 0:
@@ -122,15 +112,15 @@ def find_armour():
 
     roll = random.uniform(0, 100)
 
-    if roll < 39.68:
+    if roll < 40:
         chosen = "common"
-    elif roll < 39.68 + 31.75:
+    elif roll < 40 + 32:
         chosen = "uncommon"
-    elif roll < 39.68 + 31.75 + 15.87:
+    elif roll < 40 + 32 + 16:
         chosen = "rare"
-    elif roll < 39.68 + 31.75 + 15.87 + 7.94:
+    elif roll < 40 + 32 + 16 + 8:
         chosen = "epic"
-    elif roll < 39.68 + 31.75 + 15.87 + 7.94 + 3.97:
+    elif roll < 40 + 32 + 16 + 8 + 3:
         chosen = "legendary"
     else:
         chosen = "mythic"
@@ -152,21 +142,21 @@ def find_armour():
             print("It's worse than your current armour. You don't equip it.")
 
 
+
 def combat(enemy_key):
     global player1_health, player1_gold, player1_potions
 
-    enemy = enemies[enemy_key].copy()
+    enemy = enemies[enemy_key]
     enemy_health = enemy["health"]
 
     print(f"\nA {enemy['name']} appears!")
     print(f"Enemy Health: {enemy_health}")
 
     while player1_health > 0 and enemy_health > 0:
-
         print(f"\nYour Health: {player1_health}")
         print("1 - Attack")
         print("2 - Use potion")
-        print("3 - Run")
+        print("3 - Run (lose half health)")
 
         choice = input("What do you do? ")
 
@@ -178,16 +168,15 @@ def combat(enemy_key):
         elif choice == "2":
             if player1_potions > 0:
                 player1_potions -= 1
-                player1_health += 20
-                if player1_health > 100:
-                    player1_health = 100
+                player1_health = min(100, player1_health + 20)
                 print("You used a potion and healed 20 health!")
             else:
                 print("You don't have any potions!")
+                continue
 
         elif choice == "3":
             player1_health = player1_health // 2
-            print("You ran away, but lost half your health!")
+            print("You ran away and lost half your health!")
             return
 
         else:
@@ -200,19 +189,18 @@ def combat(enemy_key):
             print(f"You gained {enemy['gold_reward']} gold!")
             return
 
-        base_damage = enemy["attack"]
-        if player1_armour is not None:
+        damage = enemy["attack"]
+
+        if player1_armour:
             reduction = armour_types[player1_armour]["reduction"]
-            damage = max(1, int(base_damage * (1 - reduction)))
-        else:
-            damage = base_damage
+            damage = max(1, int(damage * (1 - reduction)))
 
         player1_health -= damage
         print(f"The {enemy['name']} hits you for {damage} damage!")
 
-        if player1_health <= 0:
-            print("\nYou have been defeated...")
-            return
+    if player1_health <= 0:
+        print("\n You have been defeated")
+
 
 
 required_locations = [
@@ -337,6 +325,14 @@ locations = {
         "locked": True
     }
 }
+armour_types = {
+    "common": {"name": "Common Armour", "reduction": 0.05, "chance": 40},
+    "uncommon": {"name": "Uncommon Armour", "reduction": 0.07, "chance": 32},
+    "rare": {"name": "Rare Armour", "reduction": 0.10, "chance": 16},
+    "epic": {"name": "Epic Armour", "reduction": 0.15, "chance": 8},
+    "legendary": {"name": "Legendary Armour", "reduction": 0.20, "chance": 3},
+    "mythic": {"name": "Mythic Armour", "reduction": 0.30, "chance": 1}
+}
 
 enemies = {
     "soldier": {"name": "Enemy Soldier", "health": 25, "armour": 5, "attack": 10, "gold_reward": 8},
@@ -349,7 +345,7 @@ enemies = {
 
 
 def check_unlocks():
-    """Check if Guardian Gate or Abyssal Throne should unlock"""
+
     all_normal_explored = all(locations[loc]["explored"] for loc in required_locations)
 
     if all_normal_explored and locations["guardian_gate"]["locked"]:
@@ -357,21 +353,24 @@ def check_unlocks():
 
         if "guardian_gate" not in locations["village"]["exits"]:
             locations["village"]["exits"].append("guardian_gate")
-        print("\n*** THE GUARDIAN GATE HAS BEEN UNLOCKED! ***")
+
+        print("\nTHE GUARDIAN GATE HAS BEEN UNLOCKED!")
         print("A new path has opened in the Village.")
 
     if locations["guardian_gate"]["explored"] and locations["abyssal_throne"]["locked"]:
         locations["abyssal_throne"]["locked"] = False
+
         if "abyssal_throne" not in locations["guardian_gate"]["exits"]:
             locations["guardian_gate"]["exits"].append("abyssal_throne")
-        print("\n*** THE ABYSSAL THRONE HAS BEEN UNLOCKED! ***")
-        print("The final path is now open...")
+
+        print("\nTHE ABYSSAL THRONE HAS BEEN UNLOCKED!")
+        print("The final path is now open")
 
 
 print("\nPress Enter to start")
 input()
 
-Functions.show_stats()
+show_stats()
 
 current_location = "village"
 
@@ -414,7 +413,7 @@ while True:
         break
 
     elif choice == "s":
-        Functions.show_stats()
+        show_stats()
         continue
 
     elif choice == "e":
