@@ -37,7 +37,7 @@ def final_boss_fight():
     boss_attack = 16
     phase = 1
 
-    print(f"The Abyssal Lord stands before you... (Phase {phase})")
+    print(f"The Abyssal Lord stands before you! (Phase {phase})")
     print(f"Boss Health: {boss_health}")
 
     while player1_health > 0 and boss_health > 0:
@@ -52,7 +52,7 @@ def final_boss_fight():
         if choice == "1":
             damage = max(1, player1_attack_damage)
             boss_health -= damage
-            print(f"You hit the Abyssal Lord for {damage} adamage!")
+            print(f"You hit the Abyssal Lord for {damage} damage!")
 
         elif choice == "2":
             if player1_potions > 0:
@@ -65,7 +65,7 @@ def final_boss_fight():
                 print("You don't have any potions!")
 
         elif choice == "3":
-            print("You try to run... but the Abyssal Lord blocks your path!")
+            print("You try to run, but the Abyssal Lord blocks your path!")
             print("You cannot escape this fight.")
             continue
 
@@ -78,7 +78,7 @@ def final_boss_fight():
             phase = 2
             boss_health = 70
             boss_attack = 26
-            print("\n*** THE ABYSSAL LORD ENTERS PHASE 2 ***")
+            print("\n THE ABYSSAL LORD ENTERS PHASE 2!")
             print("It heals and is now more aggressive!")
             print(f"Boss Health is now: {boss_health}")
 
@@ -88,7 +88,7 @@ def final_boss_fight():
             print("="*50)
             player1_gold += 100
             print("You gained 100 gold!")
-            print("Congratulations... you have beaten the game!")
+            print("Congratulations, you have beaten the game!")
             return True
 
 
@@ -104,7 +104,7 @@ def final_boss_fight():
         print(f"The Abyssal Lord hits you for {damage} damage!")
 
         if player1_health <= 0:
-            print("\nYou have been defeated by the Abyssal Lord...")
+            print("\nYou have been defeated by the Abyssal Lord!")
             return False
 
 def find_armour():
@@ -318,7 +318,7 @@ locations = {
     },
     "abyssal_throne": {
         "name": "The Abyssal Throne",
-        "description": "A dark throne room deep underground. The final boss awaits...",
+        "description": "A dark throne room deep underground. The final boss awaits.",
         "exits": ["guardian_gate"],
         "enemies": ["witch", "skeleton"],
         "explored": False,
@@ -342,6 +342,28 @@ enemies = {
     "witch": {"name": "Forest Witch", "health": 22, "armour": 3, "attack": 12, "gold_reward": 15},
     "wolf": {"name": "Dire Wolf", "health": 20, "armour": 2, "attack": 11, "gold_reward": 7}
 }
+
+
+#def explore_area():
+    #where to and if location is connected
+   # if choice == "e":
+        #if locations.get("locked", False):
+           # print("This location is locked!")
+          #  continue
+
+       # if locations.get("explored", False):
+          #  print("This location is explored!")
+
+      #  else:
+          #  print("This location is not explored!")
+
+
+  #  if random.random() < 0.50:
+      #  print("You get attacked while your exploring!")
+
+     #   if locations["enemies"]:
+         #   enemy_key = random.choice(locations["enemies"]import random
+
 
 
 def check_unlocks():
@@ -385,7 +407,7 @@ while True:
     print("==", location["name"], "==")
 
     if location.get("explored"):
-        print("*** ALREADY EXPLORED ***")
+        print("ALREADY EXPLORED")
 
     print(location["description"])
     print("=" * 45)
@@ -422,10 +444,10 @@ while True:
             continue
 
         if location["explored"]:
-            print("\n*** THIS AREA IS ALREADY EXPLORED ***")
+            print("\nTHIS AREA IS ALREADY EXPLORED")
             print("You've already searched this area thoroughly. There's nothing left to find.")
         else:
-            print("You start searching the area...")
+            print("You start searching the area.")
 
             if random.random() < 0.50:
                 print("Something attacks you while you're searching!")
@@ -438,7 +460,7 @@ while True:
                 if player1_health <= 0:
                     continue
 
-            print("You continue searching...")
+            print("You continue searching.")
 
             gold_found = random.randint(5, 15)
             player1_gold += gold_found
@@ -478,3 +500,4 @@ while True:
             print("That is not a valid path.")
     else:
         print("Please enter a number, 'e', or 's'.")
+
