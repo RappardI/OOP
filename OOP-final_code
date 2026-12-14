@@ -1,0 +1,481 @@
+import random
+
+print("Welcome to Uncharted!")
+print("Enter your name:")
+player1_name = input()
+print("Welcome", player1_name)
+
+player1_health = 100
+player1_attack_damage = 15
+player1_gold = 20
+player1_armour = None
+player1_potions = 0
+
+
+armour_types = {
+    "common": {"name": "Common Armour", "reduction": 0.05, "chance": 39.68},
+    "uncommon": {"name": "Uncommon Armour", "reduction": 0.07, "chance": 31.75},
+    "rare": {"name": "Rare Armour", "reduction": 0.10, "chance": 15.87},
+    "epic": {"name": "Epic Armour", "reduction": 0.15, "chance": 7.94},
+    "legendary": {"name": "Legendary Armour", "reduction": 0.20, "chance": 3.97},
+    "mythic": {"name": "Mythic Armour", "reduction": 0.30, "chance": 0.79}
+}
+
+
+class Functions:
+    def show_stats():
+        print("\n-- Current Stats --")
+        print("Health  =", player1_health)
+        print("Attack  =", player1_attack_damage)
+        print("Gold    =", player1_gold)
+        print("Potions =", player1_potions)
+
+        if player1_armour is None:
+            print("Armour  = None")
+        else:
+            arm = armour_types[player1_armour]
+            print(f"Armour  = {arm['name']} ({int(arm['reduction'] * 100)}% reduction)")
+
+def final_boss_fight():
+    global player1_health, player1_gold, player1_potions
+
+    print("\n" + "="*50)
+    print("THE ABYSSAL LORD AWAKENS")
+    print("="*50)
+
+    boss_health = 90
+    boss_attack = 16
+    phase = 1
+
+    print(f"The Abyssal Lord stands before you... (Phase {phase})")
+    print(f"Boss Health: {boss_health}")
+
+    while player1_health > 0 and boss_health > 0:
+
+        print(f"\nYour Health: {player1_health}")
+        print("1 - Attack")
+        print("2 - Use potion")
+        print("3 - Run (not recommended)")
+
+        choice = input("What do you do? ")
+
+        if choice == "1":
+            damage = max(1, player1_attack_damage)
+            boss_health -= damage
+            print(f"You hit the Abyssal Lord for {damage} damage!")
+
+        elif choice == "2":
+            if player1_potions > 0:
+                player1_potions -= 1
+                player1_health += 20
+                if player1_health > 100:
+                    player1_health = 100
+                print("You used a potion and healed 20 health!")
+            else:
+                print("You don't have any potions!")
+
+        elif choice == "3":
+            print("You try to run... but the Abyssal Lord blocks your path!")
+            print("You cannot escape this fight.")
+            continue
+
+        else:
+            print("Invalid choice.")
+            continue
+
+
+        if phase == 1 and boss_health <= 40:
+            phase = 2
+            boss_health = 70
+            boss_attack = 26
+            print("\n*** THE ABYSSAL LORD ENTERS PHASE 2 ***")
+            print("It heals and is now more aggressive!")
+            print(f"Boss Health is now: {boss_health}")
+
+        if boss_health <= 0:
+            print("\n" + "="*50)
+            print("YOU HAVE DEFEATED THE ABYSSAL LORD!")
+            print("="*50)
+            player1_gold += 100
+            print("You gained 100 gold!")
+            print("Congratulations... you have beaten the game!")
+            return True
+
+
+        base_damage = boss_attack
+
+        if player1_armour is not None:
+            reduction = armour_types[player1_armour]["reduction"]
+            damage = max(1, int(base_damage * (1 - reduction)))
+        else:
+            damage = base_damage
+
+        player1_health -= damage
+        print(f"The Abyssal Lord hits you for {damage} damage!")
+
+        if player1_health <= 0:
+            print("\nYou have been defeated by the Abyssal Lord...")
+            return False
+
+def find_armour():
+    global player1_armour
+
+    roll = random.uniform(0, 100)
+
+    if roll < 39.68:
+        chosen = "common"
+    elif roll < 39.68 + 31.75:
+        chosen = "uncommon"
+    elif roll < 39.68 + 31.75 + 15.87:
+        chosen = "rare"
+    elif roll < 39.68 + 31.75 + 15.87 + 7.94:
+        chosen = "epic"
+    elif roll < 39.68 + 31.75 + 15.87 + 7.94 + 3.97:
+        chosen = "legendary"
+    else:
+        chosen = "mythic"
+
+    armour = armour_types[chosen]
+
+    print(f"You found {armour['name']}!")
+    print(f"It blocks {int(armour['reduction'] * 100)}% of damage.")
+
+    if player1_armour is None:
+        player1_armour = chosen
+        print("You equipped the new armour.")
+    else:
+        current_reduction = armour_types[player1_armour]["reduction"]
+        if armour["reduction"] > current_reduction:
+            player1_armour = chosen
+            print("It's better than your current armour. You equip it!")
+        else:
+            print("It's worse than your current armour. You don't equip it.")
+
+
+def combat(enemy_key):
+    global player1_health, player1_gold, player1_potions
+
+    enemy = enemies[enemy_key].copy()
+    enemy_health = enemy["health"]
+
+    print(f"\nA {enemy['name']} appears!")
+    print(f"Enemy Health: {enemy_health}")
+
+    while player1_health > 0 and enemy_health > 0:
+
+        print(f"\nYour Health: {player1_health}")
+        print("1 - Attack")
+        print("2 - Use potion")
+        print("3 - Run")
+
+        choice = input("What do you do? ")
+
+        if choice == "1":
+            damage = max(1, player1_attack_damage - enemy["armour"])
+            enemy_health -= damage
+            print(f"You hit the {enemy['name']} for {damage} damage!")
+
+        elif choice == "2":
+            if player1_potions > 0:
+                player1_potions -= 1
+                player1_health += 20
+                if player1_health > 100:
+                    player1_health = 100
+                print("You used a potion and healed 20 health!")
+            else:
+                print("You don't have any potions!")
+
+        elif choice == "3":
+            player1_health = player1_health // 2
+            print("You ran away, but lost half your health!")
+            return
+
+        else:
+            print("Invalid choice.")
+            continue
+
+        if enemy_health <= 0:
+            print(f"\nYou defeated the {enemy['name']}!")
+            player1_gold += enemy["gold_reward"]
+            print(f"You gained {enemy['gold_reward']} gold!")
+            return
+
+        base_damage = enemy["attack"]
+        if player1_armour is not None:
+            reduction = armour_types[player1_armour]["reduction"]
+            damage = max(1, int(base_damage * (1 - reduction)))
+        else:
+            damage = base_damage
+
+        player1_health -= damage
+        print(f"The {enemy['name']} hits you for {damage} damage!")
+
+        if player1_health <= 0:
+            print("\nYou have been defeated...")
+            return
+
+
+required_locations = [
+    "village", "forest", "castle", "cave", "swamp", "mountains",
+    "temple", "mine", "graveyard", "frozen_lake",
+    "caverns", "fields", "woods", "ruins"
+]
+
+locations = {
+    "village": {
+        "name": "The Village",
+        "description": "A quiet village on the edge of a dark forest. Smoke rises from chimneys.",
+        "exits": ["forest", "castle", "swamp"],
+        "enemies": [],
+        "explored": False
+    },
+    "forest": {
+        "name": "The Dark Forest",
+        "description": "Trees block out the sunlight. You hear something moving nearby.",
+        "exits": ["village", "cave", "mountains", "woods"],
+        "enemies": ["soldier", "spider", "witch", "wolf"],
+        "explored": False
+    },
+    "castle": {
+        "name": "The Lost Castle",
+        "description": "An ancient castle stands before you. Its gates hang open.",
+        "exits": ["village", "temple"],
+        "enemies": ["skeleton", "soldier"],
+        "explored": False
+    },
+    "cave": {
+        "name": "The Hidden Cave",
+        "description": "A dark cave filled with secrets and danger. Water drips from the ceiling.",
+        "exits": ["forest", "mine", "caverns"],
+        "enemies": ["goblin", "spider"],
+        "explored": False
+    },
+    "swamp": {
+        "name": "The Murky Swamp",
+        "description": "Thick fog hangs over the muddy water. Something bubbles beneath the surface.",
+        "exits": ["village", "graveyard", "ruins"],
+        "enemies": ["witch", "spider", "wolf"],
+        "explored": False
+    },
+    "mountains": {
+        "name": "The Rocky Mountains",
+        "description": "Sharp cliffs and cold wind. The path is steep and dangerous.",
+        "exits": ["forest", "frozen_lake", "fields"],
+        "enemies": ["soldier", "wolf"],
+        "explored": False
+    },
+    "temple": {
+        "name": "The Ruined Temple",
+        "description": "Crumbling stone pillars and faded carvings. An eerie silence fills the air.",
+        "exits": ["castle"],
+        "enemies": ["skeleton", "witch"],
+        "explored": False
+    },
+    "mine": {
+        "name": "The Abandoned Mine",
+        "description": "Old wooden supports creak under the weight of the mountain. Tracks lead deeper in.",
+        "exits": ["cave"],
+        "enemies": ["goblin", "skeleton"],
+        "explored": False
+    },
+    "graveyard": {
+        "name": "The Haunted Graveyard",
+        "description": "Crooked tombstones and dead trees. A cold chill runs down your spine.",
+        "exits": ["swamp"],
+        "enemies": ["skeleton", "witch"],
+        "explored": False
+    },
+    "frozen_lake": {
+        "name": "The Frozen Lake",
+        "description": "A vast sheet of ice stretches out before you. The wind howls across the surface.",
+        "exits": ["mountains"],
+        "enemies": ["wolf", "soldier"],
+        "explored": False
+    },
+    "caverns": {
+        "name": "The Crystal Caverns",
+        "description": "Massive glowing crystals light up the dark tunnels. The air feels heavy with magic.",
+        "exits": ["cave"],
+        "enemies": ["spider", "skeleton"],
+        "explored": False
+    },
+    "fields": {
+        "name": "The Ashen Fields",
+        "description": "Burnt earth and drifting ash. The ground still feels warm under your feet.",
+        "exits": ["mountains"],
+        "enemies": ["soldier", "wolf"],
+        "explored": False
+    },
+    "woods": {
+        "name": "The Whispering Woods",
+        "description": "The trees seem to whisper secrets. Shadows move even when nothing is there.",
+        "exits": ["forest"],
+        "enemies": ["witch", "wolf", "spider"],
+        "explored": False
+    },
+    "ruins": {
+        "name": "The Sunken Ruins",
+        "description": "Half-flooded stone buildings rise from the murky water. Ancient and forgotten.",
+        "exits": ["swamp"],
+        "enemies": ["goblin", "skeleton"],
+        "explored": False
+    },
+    "guardian_gate": {
+        "name": "The Guardian Gate",
+        "description": "A massive fortified gate guarded by powerful warriors. This is the final barrier.",
+        "exits": ["village"],
+        "enemies": ["soldier", "skeleton"],
+        "explored": False,
+        "locked": True
+    },
+    "abyssal_throne": {
+        "name": "The Abyssal Throne",
+        "description": "A dark throne room deep underground. The final boss awaits...",
+        "exits": ["guardian_gate"],
+        "enemies": ["witch", "skeleton"],
+        "explored": False,
+        "locked": True
+    }
+}
+
+enemies = {
+    "soldier": {"name": "Enemy Soldier", "health": 25, "armour": 5, "attack": 10, "gold_reward": 8},
+    "goblin": {"name": "Goblin", "health": 15, "armour": 2, "attack": 7, "gold_reward": 5},
+    "skeleton": {"name": "Skeleton", "health": 30, "armour": 8, "attack": 9, "gold_reward": 12},
+    "spider": {"name": "Giant Spider", "health": 18, "armour": 1, "attack": 8, "gold_reward": 6},
+    "witch": {"name": "Forest Witch", "health": 22, "armour": 3, "attack": 12, "gold_reward": 15},
+    "wolf": {"name": "Dire Wolf", "health": 20, "armour": 2, "attack": 11, "gold_reward": 7}
+}
+
+
+def check_unlocks():
+    """Check if Guardian Gate or Abyssal Throne should unlock"""
+    all_normal_explored = all(locations[loc]["explored"] for loc in required_locations)
+
+    if all_normal_explored and locations["guardian_gate"]["locked"]:
+        locations["guardian_gate"]["locked"] = False
+
+        if "guardian_gate" not in locations["village"]["exits"]:
+            locations["village"]["exits"].append("guardian_gate")
+        print("\n*** THE GUARDIAN GATE HAS BEEN UNLOCKED! ***")
+        print("A new path has opened in the Village.")
+
+    if locations["guardian_gate"]["explored"] and locations["abyssal_throne"]["locked"]:
+        locations["abyssal_throne"]["locked"] = False
+        if "abyssal_throne" not in locations["guardian_gate"]["exits"]:
+            locations["guardian_gate"]["exits"].append("abyssal_throne")
+        print("\n*** THE ABYSSAL THRONE HAS BEEN UNLOCKED! ***")
+        print("The final path is now open...")
+
+
+print("\nPress Enter to start")
+input()
+
+Functions.show_stats()
+
+current_location = "village"
+
+while True:
+    if player1_health <= 0:
+        print("\nGame Over.")
+        break
+
+    location = locations[current_location]
+
+    print("\n" + "=" * 45)
+    print("==", location["name"], "==")
+
+    if location.get("explored"):
+        print("*** ALREADY EXPLORED ***")
+
+    print(location["description"])
+    print("=" * 45)
+
+    print("\nAvailable paths:")
+    for number, exit_location in enumerate(location["exits"], start=1):
+        exit_data = locations[exit_location]
+        name = exit_data["name"]
+
+        if exit_data.get("locked", False):
+            print(f"{number} - {name}  [LOCKED]")
+        elif exit_data.get("explored"):
+            print(f"{number} - {name}  [ALREADY EXPLORED]")
+        else:
+            print(f"{number} - {name}")
+
+    print("0 - Quit")
+    print("e - Explore the area")
+    print("s - Show stats")
+
+    choice = input("\nWhere would you like to go? ").lower()
+
+    if choice == "0":
+        print("Thanks for playing The Lost Kingdom!")
+        break
+
+    elif choice == "s":
+        Functions.show_stats()
+        continue
+
+    elif choice == "e":
+        if location.get("locked", False):
+            print("This area is still locked.")
+            continue
+
+        if location["explored"]:
+            print("\n*** THIS AREA IS ALREADY EXPLORED ***")
+            print("You've already searched this area thoroughly. There's nothing left to find.")
+        else:
+            print("You start searching the area...")
+
+            if random.random() < 0.50:
+                print("Something attacks you while you're searching!")
+                if location["enemies"]:
+                    enemy_key = random.choice(location["enemies"])
+                else:
+                    enemy_key = random.choice(["soldier", "goblin", "spider", "wolf", "witch"])
+                combat(enemy_key)
+
+                if player1_health <= 0:
+                    continue
+
+            print("You continue searching...")
+
+            gold_found = random.randint(5, 15)
+            player1_gold += gold_found
+            print(f"You found {gold_found} gold!")
+
+            potions_found = random.randint(1, 3)
+            player1_potions += potions_found
+            print(f"You found {potions_found} potion(s)!")
+
+            if random.random() < 0.45:
+                find_armour()
+
+            locations[current_location]["explored"] = True
+            print("You've found everything of value here.")
+
+            check_unlocks()
+        continue
+
+    if choice.isdigit():
+        choice = int(choice)
+
+        if 1 <= choice <= len(location["exits"]):
+            next_loc = location["exits"][choice - 1]
+
+
+            if locations[next_loc].get("locked", False):
+                print("That path is still locked.")
+                continue
+
+            current_location = next_loc
+
+            if locations[current_location]["enemies"]:
+                if random.random() < 0.45:
+                    enemy_key = random.choice(locations[current_location]["enemies"])
+                    combat(enemy_key)
+        else:
+            print("That is not a valid path.")
+    else:
+        print("Please enter a number, 'e', or 's'.")
